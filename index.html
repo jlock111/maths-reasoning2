@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Reasoning Games · 数学推理游戏</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #7C6FCD;
+  --purple-light: #EEE9FF;
+  --purple-dark: #4A3FA0;
+  --teal: #2ABFA3;
+  --teal-light: #E0F7F3;
+  --amber: #F5A623;
+  --amber-light: #FEF3DC;
+  --coral: #F06A6A;
+  --coral-light: #FEECEC;
+  --green: #3DBF7F;
+  --green-light: #E0F7EE;
+  --red: #E85252;
+  --red-light: #FEECEC;
+  --bg: #F6F5FF;
+  --surface: #FFFFFF;
+  --border: #E8E4FF;
+  --text: #1A1730;
+  --text-muted: #7B749C;
+  --text-light: #B0AACC;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 20px rgba(124,111,205,0.12);
+  --shadow-hover: 0 8px 30px rgba(124,111,205,0.22);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, .wodb-item, .sf-choice, .game-card, .skip-link, .back-link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zh { font-family: 'Noto Sans SC', sans-serif; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Layout */
+.container { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+/* Header strip */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.app-logo {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--purple-dark);
+  flex: 1;
+  line-height: 1.2;
+}
+.app-logo small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.btn {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  border: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--purple); color: #fff; box-shadow: 0 3px 12px rgba(124,111,205,0.35); }
+.btn-primary:hover { background: var(--purple-dark); box-shadow: var(--shadow-hover); }
+.btn-ghost { background: var(--surface); color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--purple); color: var(--purple); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-full { width: 100%; display: block; text-align: center; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+/* Inputs */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.field input, .field select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: var(--purple); }
+
+/* Pill tags */
+.pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.pill-purple { background: var(--purple-light); color: var(--purple-dark); }
+.pill-teal { background: var(--teal-light); color: #0F6E5A; }
+.pill-amber { background: var(--amber-light); color: #8A5800; }
+.pill-coral { background: var(--coral-light); color: #9B2020; }
+
+/* Setup screen */
+.setup-hero {
+  text-align: center;
+  padding: 2rem 0 1.5rem;
+}
+.setup-hero .emoji { font-size: 48px; margin-bottom: 12px; }
+.setup-hero h1 { font-size: 22px; font-weight: 800; color: var(--purple-dark); margin-bottom: 4px; }
+.setup-hero p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.setup-note { font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+.setup-note a { color: var(--purple); }
+#setup-msg { font-size: 12px; margin-top: 10px; text-align: center; font-weight: 600; }
+.skip-link { display: block; text-align: center; margin-top: 10px; font-size: 12px; color: var(--text-light); cursor: pointer; text-decoration: underline; }
+
+/* Login screen */
+.login-hero { text-align: center; padding: 2rem 0 1.25rem; }
+.login-hero .emoji { font-size: 44px; }
+.login-hero h2 { font-size: 20px; font-weight: 800; color: var(--purple-dark); margin: 8px 0 4px; }
+.login-hero p { font-size: 13px; color: var(--text-muted); }
+
+/* Game menu */
+.menu-greeting { font-size: 18px; font-weight: 800; color: var(--purple-dark); margin-bottom: 4px; }
+.menu-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 1.5rem; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 1rem; }
+.game-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  box-shadow: var(--shadow);
+}
+.game-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--purple); }
+.game-card .gc-icon { font-size: 26px; margin-bottom: 8px; }
+.game-card .gc-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
+.game-card .gc-zh { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+.game-card .gc-pb { font-size: 11px; color: var(--text-light); }
+.game-card .gc-pb strong { color: var(--purple); }
+.menu-footer { font-size: 11px; color: var(--text-light); text-align: center; }
+
+/* Game screen */
+.progress-wrap { margin-bottom: 1.25rem; }
+.progress-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--teal)); border-radius: 3px; transition: width 0.4s ease; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+.q-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+.q-type { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+.q-main { font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 6px; }
+.q-zh-text { font-size: 13px; color: var(--text-muted); }
+
+/* WODB */
+.wodb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.wodb-item { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wodb-item:hover { transform: scale(1.03); border-color: var(--purple); }
+.wodb-item.selected { border-color: var(--purple); background: var(--purple-light); color: var(--purple-dark); }
+.wodb-item.correct { border-color: var(--green); background: var(--green-light); color: #1A6B42; }
+.wodb-item.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+/* T/F */
+.tf-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.tf-btn {
+  flex: 1;
+  padding: 18px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+.tf-btn:hover { transform: scale(1.03); border-color: var(--purple); }
+.tf-btn.correct { border-color: var(--green); background: var(--green-light); color: #1A6B42; }
+.tf-btn.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+/* ASN */
+.asn-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.asn-btn {
+  flex: 1;
+  min-width: 90px;
+  padding: 14px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.3;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+.asn-btn:hover { transform: scale(1.03); border-color: var(--purple); }
+.asn-btn.correct { border-color: var(--green); background: var(--green-light); color: #1A6B42; }
+.asn-btn.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+/* Sentence frames */
+.sf-starter-box { background: var(--purple-light); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; }
+.sf-starter-en { font-size: 14px; font-weight: 700; color: var(--purple-dark); }
+.sf-starter-zh { font-size: 11px; color: var(--purple); margin-top: 2px; }
+.sf-choice {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.sf-choice:hover { border-color: var(--purple); background: var(--bg); }
+.sf-choice.correct { border-color: var(--green); background: var(--green-light); }
+.sf-choice.wrong { border-color: var(--red); background: var(--red-light); }
+.sf-en { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.sf-zh { font-size: 11px; color: var(--text-muted); }
+
+/* Feedback */
+.feedback {
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+.feedback.ok { background: var(--green-light); color: #1A6B42; border-left: 4px solid var(--green); }
+.feedback.no { background: var(--red-light); color: #9B2020; border-left: 4px solid var(--red); }
+.feedback .f-zh { font-family: 'Noto Sans SC', sans-serif; font-size: 11px; margin-top: 4px; font-weight: 400; opacity: 0.8; }
+
+.next-row { text-align: right; margin-top: 8px; }
+.back-link { font-size: 12px; color: var(--text-light); cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 12px; }
+
+/* Results */
+.result-hero { text-align: center; padding: 1.5rem 0 0.5rem; }
+.result-score { font-size: 64px; font-weight: 800; color: var(--purple-dark); line-height: 1; }
+.result-pts { font-size: 14px; color: var(--text-muted); font-weight: 600; margin-bottom: 1rem; }
+.result-medal { font-size: 32px; margin-bottom: 1rem; }
+.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.r-stat { background: var(--bg); border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+.r-stat .rs-num { font-size: 22px; font-weight: 800; color: var(--text); }
+.r-stat .rs-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; margin-top: 2px; }
+.result-btns { display: flex; gap: 10px; justify-content: center; }
+
+/* Teacher dashboard */
+.dash-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.dash-title { font-size: 16px; font-weight: 800; color: var(--purple-dark); flex: 1; }
+.sync-strip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.sync-ok { background: var(--green-light); color: #1A6B42; }
+.sync-err { background: var(--red-light); color: #9B2020; }
+.sync-wait { background: var(--amber-light); color: #8A5800; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dash-table th { text-align: left; padding: 7px 10px; color: var(--text-muted); font-weight: 700; border-bottom: 1.5px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+.dash-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.score-dot { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 9px; font-weight: 800; }
+.sd-hi { background: var(--green-light); color: #1A6B42; }
+.sd-mid { background: var(--purple-light); color: var(--purple-dark); }
+.sd-lo { background: var(--red-light); color: #9B2020; }
+.sd-none { background: var(--border); color: var(--text-light); }
+.legend-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+/* Teacher login */
+.tl-card { max-width: 360px; margin: 3rem auto; }
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="app-header">
+    <div class="app-logo">Maths Reasoning Games <small class="zh">数学推理游戏</small></div>
+    <button class="btn btn-ghost btn-sm" id="login-teacher-btn">Teacher 老师</button>
+  </div>
+  <div class="container">
+    <div class="login-hero">
+      <div class="emoji">👋</div>
+      <h2>Who are you? <span class="zh" style="font-size:15px;color:var(--text-muted)">你是谁？</span></h2>
+      <p>Enter your name and class to get started</p>
+    </div>
+    <div class="card">
+      <div class="field"><label>Your name / 你的名字</label><input id="login-name" placeholder="Type your name..." /></div>
+      <div class="field"><label>Class / 班级</label><input id="login-class" placeholder="e.g. 2A, 2B..." /></div>
+      <button class="btn btn-primary btn-full" id="login-start-btn">Let's play! 开始游戏 🎮</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="screen-menu" class="screen">
+  <div class="app-header">
+    <div class="app-logo">Maths Reasoning <small class="zh">数学推理</small></div>
+    <button class="btn btn-ghost btn-sm" id="menu-teacher-btn">Teacher 老师</button>
+    <button class="btn btn-ghost btn-sm" id="menu-logout-btn">Log out</button>
+  </div>
+  <div class="container">
+    <p class="menu-greeting" id="menu-greeting"></p>
+    <p class="menu-sub">Choose a game · 选择一个游戏</p>
+    <div class="game-grid" id="game-grid"></div>
+    <p class="menu-footer">8 questions per game · Score out of 100 · 每局8题</p>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="app-header">
+    <div class="app-logo" id="game-header-title">Game <small></small></div>
+    <button class="btn btn-ghost btn-sm" id="game-menu-btn">Menu</button>
+  </div>
+  <div class="container">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-meta"><span id="game-title-meta"></span><span id="game-qnum"></span></div>
+    </div>
+    <div class="q-box">
+      <div class="q-type" id="q-type"></div>
+      <div class="q-main" id="q-main"></div>
+      <div class="q-zh-text zh" id="q-zh-text"></div>
+    </div>
+    <div id="answer-area"></div>
+    <div id="feedback-area"></div>
+    <div class="next-row"><button class="btn btn-primary" id="next-btn" style="display:none">Next question 下一题 →</button></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="app-header">
+    <div class="app-logo" id="result-title">Results <small></small></div>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="result-hero">
+        <div class="result-medal" id="result-medal"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-pts">points out of 100 <span class="zh">分（满分100）</span></div>
+      </div>
+      <div class="result-stats">
+        <div class="r-stat"><div class="rs-num" id="r-correct"></div><div class="rs-lbl">Correct 答对</div></div>
+        <div class="r-stat"><div class="rs-num" id="r-wrong"></div><div class="rs-lbl">Wrong 答错</div></div>
+        <div class="r-stat"><div class="rs-num" id="r-best"></div><div class="rs-lbl">Best 最高</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn btn-ghost" id="result-retry-btn">Play again 再玩一次</button>
+        <button class="btn btn-primary" id="result-menu-btn">All games 所有游戏</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER LOGIN -->
+<div id="screen-teacher-login" class="screen">
+  <div class="app-header">
+    <div class="app-logo">Teacher access <small>教师入口</small></div>
+  </div>
+  <div class="container">
+    <div class="card tl-card">
+      <p style="font-size:15px;font-weight:800;margin-bottom:1rem">Teacher login <span class="zh" style="font-size:13px;color:var(--text-muted)">教师登录</span></p>
+      <div class="field"><label>Password</label><input id="tl-pass" type="password" placeholder="Enter teacher password" /></div>
+      <button class="btn btn-primary btn-full" id="tl-login-btn">Enter dashboard</button>
+      <p id="tl-msg" style="font-size:12px;color:var(--red);margin-top:8px;font-weight:700"></p>
+      <span class="back-link" id="tl-back-btn" style="margin-top:10px">← Back</span>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="screen-teacher" class="screen">
+  <div class="app-header">
+    <div class="app-logo">Teacher dashboard <small class="zh">教师面板</small></div>
+    <button class="btn btn-ghost btn-sm" id="dash-refresh-btn">Refresh</button>
+    <button class="btn btn-ghost btn-sm" id="dash-csv-btn">Export CSV</button>
+    <button class="btn btn-ghost btn-sm" id="dash-back-btn">← Back</button>
+  </div>
+  <div class="container">
+    <div id="sync-status-bar" class="sync-strip sync-wait">Loading scores...</div>
+    <div id="teacher-content"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const JSONBIN_ID  = '69f5576d856a68218997ce91';
+const JSONBIN_KEY = '$2a$10$5b4UJCuJ7KSH6xqbmkTXTOpMXtNlUhj7pKYKDuk1xeYdwYGQDw7gK';
+
+// ── GAME DATA ────────────────────────────────────────────────────────────────
+const GAMES = [
+  { id:'wodb',  icon:'🤔', title:"Which One Doesn't Belong?", titleZh:'哪个不属于这里？', pill:'pill-purple' },
+  { id:'tf',    icon:'✅', title:'True or False?',             titleZh:'对还是错？',       pill:'pill-teal'   },
+  { id:'asn',   icon:'⚖️', title:'Always / Sometimes / Never', titleZh:'总是 / 有时 / 从不', pill:'pill-amber' },
+  { id:'sf',    icon:'💬', title:'Sentence Frames',            titleZh:'句子框架',          pill:'pill-coral'  },
+];
+
+function wodbQ() {
+  return [
+    { items:['3','9','15','18'],    answer:3, reason:'18 is the only even number that is also a multiple of 9.',       reasonZh:'18是唯一既是偶数又是9的倍数的数字。' },
+    { items:['12','21','20','32'],  answer:1, reason:'21 is the only number where the digits add up to 3.',            reasonZh:'21是唯一两位数字之和等于3的数字。' },
+    { items:['□','△','◇','○'],     answer:3, reason:'○ is the only shape with no straight sides.',                    reasonZh:'○是唯一没有直边的形状。' },
+    { items:['2','4','6','9'],      answer:3, reason:'9 is the only odd number.',                                      reasonZh:'9是唯一的奇数。' },
+    { items:['10','20','25','30'],  answer:2, reason:'25 is not a multiple of 10.',                                    reasonZh:'25不是10的倍数。' },
+    { items:['14','28','42','35'],  answer:3, reason:'35 is not a multiple of 14.',                                    reasonZh:'35不是14的倍数。' },
+    { items:['5','15','25','36'],   answer:3, reason:'36 is the only number not ending in 5.',                         reasonZh:'36是唯一不以5结尾的数字。' },
+    { items:['8','16','24','30'],   answer:3, reason:'30 is not a multiple of 8.',                                     reasonZh:'30不是8的倍数。' },
+  ];
+}
+
+function tfQ() {
+  return [
+    { q:'Adding two numbers always gives a bigger answer.',                     qZh:'两个数相加，答案一定更大。',               answer:'false', reason:'Adding zero keeps the number the same. 0+5=5',        reasonZh:'加0不改变数字大小，如0+5=5。' },
+    { q:'An even number plus an even number is always even.',                   qZh:'偶数加偶数一定是偶数。',                   answer:'true',  reason:'e.g. 4+6=10, 2+8=10. Always even!',                  reasonZh:'如4+6=10，2+8=10，一定是偶数！' },
+    { q:'Subtracting always makes a number smaller.',                           qZh:'减法总是让数字变小。',                     answer:'false', reason:'Subtracting 0 keeps the number exactly the same.',    reasonZh:'减0不改变数字大小。' },
+    { q:'A square is a type of rectangle.',                                     qZh:'正方形是长方形的一种。',                   answer:'true',  reason:'A square has 4 right angles — it fits the definition of a rectangle.', reasonZh:'正方形有4个直角，符合长方形定义。' },
+    { q:'10 + 10 = 21',                                                         qZh:'10 + 10 = 21',                            answer:'false', reason:'10 + 10 = 20, not 21.',                               reasonZh:'10+10=20，不是21。' },
+    { q:'If I have 30 and take away 10, I have 20.',                            qZh:'如果我有30，减去10，剩下20。',             answer:'true',  reason:'30 − 10 = 20. Correct!',                             reasonZh:'30−10=20，正确！' },
+    { q:'All triangles have 3 equal sides.',                                    qZh:'所有三角形都有3条等边。',                  answer:'false', reason:'Only equilateral triangles have 3 equal sides.',      reasonZh:'只有等边三角形才有3条等边。' },
+    { q:'50 is halfway between 40 and 60.',                                     qZh:'50是40和60的中间数。',                    answer:'true',  reason:'40+10=50 and 60−10=50. Yes, 50 is halfway!',         reasonZh:'40+10=50，60-10=50，正确！' },
+  ];
+}
+
+function asnQ() {
+  return [
+    { q:'Adding two odd numbers gives an odd number.',                          qZh:'两个奇数相加得到奇数。',                   answer:'never',     reason:'Odd + Odd = ALWAYS Even. e.g. 3+5=8.',              reasonZh:'奇数+奇数=总是偶数，如3+5=8。' },
+    { q:'A bigger number minus a smaller number gives a positive answer.',      qZh:'大数减小数得到正数。',                     answer:'always',    reason:'In whole numbers, bigger − smaller is always positive.', reasonZh:'整数中，大数减小数总是正数。' },
+    { q:'Adding 10 changes the tens digit.',                                    qZh:'加10会改变十位数字。',                     answer:'always',    reason:'Adding 10 always increases the tens digit by 1.',   reasonZh:'加10总是使十位增加1。' },
+    { q:'A shape with 4 sides is a square.',                                    qZh:'有4条边的形状是正方形。',                  answer:'sometimes', reason:'It could also be a rectangle, rhombus, or trapezium.', reasonZh:'也可能是长方形、菱形或梯形。' },
+    { q:'Doubling a number gives an even result.',                              qZh:'一个数的两倍是偶数。',                     answer:'always',    reason:'Any whole number × 2 is always even.',              reasonZh:'任何整数×2都是偶数。' },
+    { q:'The answer to a subtraction is smaller than the first number.',        qZh:'减法的答案比第一个数小。',                 answer:'sometimes', reason:'Subtracting 0 gives the same number, not smaller.',  reasonZh:'减0结果不变，所以有时不会更小。' },
+    { q:'Counting in 5s lands on an even number.',                              qZh:'以5为单位数数会落在偶数上。',              answer:'sometimes', reason:'5, 10, 15, 20… only the 10s are even.',             reasonZh:'5,10,15,20…只有10的倍数是偶数。' },
+    { q:'A number ending in 0 is a multiple of both 2 and 5.',                 qZh:'以0结尾的数是2和5的公倍数。',             answer:'always',    reason:'10, 20, 30… are always in the 2 and 5 times tables.', reasonZh:'10,20,30…总是2和5的倍数。' },
+  ];
+}
+
+function sfQ() {
+  return [
+    {
+      starter: "I think the answer is ___ because…",
+      starterZh: "我认为答案是___，因为……",
+      q: 'What is 34 + 20?', qZh: '34 + 20 等于多少？',
+      choices: [
+        { en:'…I added 2 tens to the tens column: 3 tens + 2 tens = 5 tens, so the answer is 54.', zh:'……十位加2个十：3个十+2个十=5个十，所以答案是54。', correct:true },
+        { en:'…I added all the digits together: 3+4+2+0=9.', zh:'……我把所有数字加在一起：3+4+2+0=9。', correct:false },
+        { en:'…I changed the ones digit from 4 to 0.', zh:'……我把个位从4改成了0。', correct:false },
+      ]
+    },
+    {
+      starter: "I agree / disagree because…",
+      starterZh: "我同意 / 不同意，因为……",
+      q: '"All rectangles are squares." Do you agree?', qZh: '"所有长方形都是正方形。"你同意吗？',
+      choices: [
+        { en:'…a square needs 4 equal sides, but rectangles can have 2 different side lengths.', zh:'……正方形需要4条等边，但长方形可以有两种不同长度的边。', correct:true },
+        { en:'…both shapes have 4 corners, so they are the same thing.', zh:'……两种形状都有4个角，所以是一样的。', correct:false },
+        { en:'…rectangles always have more sides than squares.', zh:'……长方形的边总比正方形多。', correct:false },
+      ]
+    },
+    {
+      starter: "I notice that… so I think…",
+      starterZh: "我发现……所以我认为……",
+      q: 'Look at: 20, 40, 60, 80. What comes next?', qZh: '看：20, 40, 60, 80。接下来是什么？',
+      choices: [
+        { en:'…each number goes up by 20, so I think the next number is 100.', zh:'……每个数增加20，所以我认为下一个是100。', correct:true },
+        { en:'…all the numbers are even, so I think the next is any even number.', zh:'……所有数都是偶数，所以下一个是任意偶数。', correct:false },
+        { en:'…the numbers get bigger, so I think the next is 90.', zh:'……数字越来越大，所以下一个是90。', correct:false },
+      ]
+    },
+    {
+      starter: "This is always / sometimes / never true because…",
+      starterZh: "这总是 / 有时 / 从不 成立，因为……",
+      q: '"An odd number plus an odd number is odd."', qZh: '"奇数加奇数是奇数。"',
+      choices: [
+        { en:'…this is NEVER true. Odd + Odd is always even. e.g. 3+5=8.', zh:'……这从不成立。奇数+奇数总是偶数，如3+5=8。', correct:true },
+        { en:'…this is SOMETIMES true. It depends on which odd numbers you use.', zh:'……这有时成立，取决于用哪些奇数。', correct:false },
+        { en:'…this is ALWAYS true because odd numbers stay odd.', zh:'……这总是成立，因为奇数保持奇数。', correct:false },
+      ]
+    },
+    {
+      starter: "I can prove this is wrong because…",
+      starterZh: "我能证明这是错的，因为……",
+      q: '"Subtracting always makes a number smaller."', qZh: '"减法总是让数字变小。"',
+      choices: [
+        { en:'…if you subtract 0, the number stays exactly the same. e.g. 7−0=7.', zh:'……如果减去0，数字保持不变，如7−0=7。', correct:true },
+        { en:'…subtraction always makes numbers go up, not down.', zh:'……减法总是让数字增大，不会减小。', correct:false },
+        { en:'…you can only subtract if both numbers are even.', zh:'……只有两个数都是偶数才能做减法。', correct:false },
+      ]
+    },
+    {
+      starter: "What is the same? What is different?",
+      starterZh: "什么相同？什么不同？",
+      q: 'Compare: 36 and 63', qZh: '比较：36 和 63',
+      choices: [
+        { en:'They use the same digits (3 and 6) but in different place values, so their actual values are very different.', zh:'它们使用相同的数字（3和6），但位值不同，所以实际数值差别很大。', correct:true },
+        { en:'They are both even numbers and have the same value.', zh:'它们都是偶数，数值相同。', correct:false },
+        { en:'36 is bigger because 3 comes before 6.', zh:'36更大，因为3排在6前面。', correct:false },
+      ]
+    },
+    {
+      starter: "My conjecture is… I think this is true because…",
+      starterZh: "我的猜想是……我认为这成立，因为……",
+      q: 'Is 42 an even number?', qZh: '42是偶数吗？',
+      choices: [
+        { en:'My conjecture is YES. The ones digit is 2, and numbers ending in 0,2,4,6,8 are always even.', zh:'我的猜想是：是的。个位是2，以0,2,4,6,8结尾的数总是偶数。', correct:true },
+        { en:'My conjecture is NO. It has a 4 in it, and 4+2=6, which is even, but the number is not.', zh:'我的猜想是：不是。4+2=6是偶数，但42本身不是。', correct:false },
+        { en:'My conjecture is YES because 4+2=6, and 6 is even, so 42 must be even too.', zh:'我的猜想是：是的，因为4+2=6，6是偶数，所以42也是偶数。（这个理由不够准确！）', correct:false },
+      ]
+    },
+    {
+      starter: "I can explain my thinking using…",
+      starterZh: "我能用……来解释我的思路",
+      q: 'How do you know 15 is odd?', qZh: '你怎么知道15是奇数？',
+      choices: [
+        { en:'…the ones digit. 15 ends in 5. Numbers ending in 1,3,5,7,9 are always odd.', zh:'……个位数字。15以5结尾，以1,3,5,7,9结尾的数总是奇数。', correct:true },
+        { en:'…the fact that 1 is odd and 5 is odd, so 15 must be odd.', zh:'……1是奇数，5是奇数，所以15一定是奇数。', correct:false },
+        { en:'…the idea that all numbers ending in 5 are even.', zh:'……以5结尾的数都是偶数这一说法。', correct:false },
+      ]
+    },
+  ];
+}
+
+// ── STATE ───────────────────────────────────────────────────────────────────
+const TEACHER_PASS = 'teacher2025';
+let currentUser = null;
+let allScores   = {};
+let currentGame = null;
+let questions   = [];
+let qIndex      = 0;
+let correct     = 0;
+let wrong       = 0;
+let answered    = false;
+let tlFrom      = 'login';
+
+// ── UTILS ───────────────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function localScores() { try { return JSON.parse(localStorage.getItem('mrg_scores') || '{}'); } catch(e) { return {}; } }
+function saveLocal(d) { localStorage.setItem('mrg_scores', JSON.stringify(d)); }
+
+async function loadScores() {
+  try {
+    // Public bin — no auth header needed for GET
+    const r = await fetch('https://api.jsonbin.io/v3/b/' + JSONBIN_ID + '/latest');
+    const d = await r.json();
+    allScores = d.record || {};
+  } catch(e) { allScores = localScores(); }
+}
+
+async function saveScore(name, cls, gameId, score, best) {
+  const ukey = (name + '__' + cls).replace(/\s/g, '_');
+  if (!allScores[ukey]) allScores[ukey] = { name, cls, games: {} };
+  allScores[ukey].games[gameId] = { score, best, date: new Date().toISOString() };
+  saveLocal(allScores);
+  try {
+    await fetch('https://api.jsonbin.io/v3/b/' + JSONBIN_ID, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify(allScores)
+    });
+  } catch(e) {}
+}
+
+function userKey(u) { return (u.name + '__' + u.cls).replace(/\s/g, '_'); }
+
+// ── SCREENS ──────────────────────────────────────────────────────────────────
+
+// Login
+document.getElementById('login-start-btn').addEventListener('click', async () => {
+  const name = document.getElementById('login-name').value.trim();
+  const cls  = document.getElementById('login-class').value.trim();
+  if (!name || !cls) return;
+  currentUser = { name, cls };
+  await loadScores();
+  buildMenu();
+  show('menu');
+});
+document.getElementById('login-teacher-btn').addEventListener('click', () => { tlFrom = 'login'; show('teacher-login'); });
+
+// Menu
+document.getElementById('menu-teacher-btn').addEventListener('click', () => { tlFrom = 'menu'; show('teacher-login'); });
+document.getElementById('menu-logout-btn').addEventListener('click', () => { currentUser = null; show('login'); });
+
+function buildMenu() {
+  document.getElementById('menu-greeting').textContent = 'Hi, ' + currentUser.name + '! 👋';
+  const ukey = userKey(currentUser);
+  const us   = allScores[ukey] || { games: {} };
+  const grid = document.getElementById('game-grid');
+  grid.innerHTML = '';
+  GAMES.forEach(g => {
+    const pb   = us.games[g.id]?.best;
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div class="gc-icon">${g.icon}</div>
+      <div class="gc-title">${g.title} <span class="pill ${g.pill}">${g.id.toUpperCase()}</span></div>
+      <div class="gc-zh zh">${g.titleZh}</div>
+      <div class="gc-pb">${pb !== undefined ? 'Best: <strong>' + pb + '</strong>' : 'Not played yet · 还没玩过'}</div>`;
+    card.addEventListener('pointerup', () => startGame(g));
+    grid.appendChild(card);
+  });
+}
+
+// Game
+document.getElementById('game-menu-btn').addEventListener('click', () => { buildMenu(); show('menu'); });
+document.getElementById('next-btn').addEventListener('click', nextQ);
+
+function getQuestions(id) {
+  if (id === 'wodb') return wodbQ();
+  if (id === 'tf')   return tfQ();
+  if (id === 'asn')  return asnQ();
+  return sfQ();
+}
+
+function startGame(g) {
+  currentGame = g;
+  questions   = shuffle(getQuestions(g.id));
+  qIndex = 0; correct = 0; wrong = 0; answered = false;
+  document.getElementById('game-header-title').innerHTML = g.icon + ' ' + g.title + ' <small class="zh">' + g.titleZh + '</small>';
+  document.getElementById('game-title-meta').textContent = g.title;
+  show('game');
+  renderQ();
+}
+
+function renderQ() {
+  const q   = questions[qIndex];
+  const pct = (qIndex / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('game-qnum').textContent = (qIndex + 1) + ' / ' + questions.length;
+  document.getElementById('feedback-area').innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  if      (currentGame.id === 'wodb') renderWODB(q);
+  else if (currentGame.id === 'tf')   renderTF(q);
+  else if (currentGame.id === 'asn')  renderASN(q);
+  else                                renderSF(q);
+}
+
+function setHead(type, text, zh) {
+  document.getElementById('q-type').textContent    = type;
+  document.getElementById('q-main').textContent    = text;
+  document.getElementById('q-zh-text').textContent = zh;
+}
+
+function renderWODB(q) {
+  setHead("Which One Doesn't Belong? · 哪个不属于这里？", 'Tap the one that stands out!', '点击那个不属于这里的数字或形状');
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'wodb-grid';
+  q.items.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'wodb-item';
+    el.textContent = item;
+    el.setAttribute('role', 'button');
+    el.style.touchAction = 'manipulation';
+    el.addEventListener('pointerup', () => {
+      if (answered) return;
+      answered = true;
+      const ok = i === q.answer;
+      grid.querySelectorAll('.wodb-item').forEach((x, xi) => {
+        const cls = xi === q.answer ? 'correct' : (xi === i && !ok ? 'wrong' : null); if (cls) x.classList.add(cls);
+      });
+      feedback(ok, q.reason, q.reasonZh);
+      ok ? correct++ : wrong++;
+    });
+    grid.appendChild(el);
+  });
+  area.appendChild(grid);
+}
+
+function renderTF(q) {
+  setHead('True or False? · 对还是错？', q.q, q.qZh);
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'tf-row';
+  [{ v:'true', label:'✓ True · 对' }, { v:'false', label:'✗ False · 错' }].forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'tf-btn';
+    btn.textContent = opt.label;
+    btn.style.touchAction = 'manipulation';
+    btn.addEventListener('pointerup', () => {
+      if (answered) return;
+      answered = true;
+      const ok = opt.v === q.answer;
+      row.querySelectorAll('.tf-btn').forEach(b => {
+        const bv = b.textContent.includes('True') ? 'true' : 'false';
+        const cls = bv === q.answer ? 'correct' : (bv === opt.v && !ok ? 'wrong' : null); if (cls) b.classList.add(cls);
+      });
+      feedback(ok, q.reason, q.reasonZh);
+      ok ? correct++ : wrong++;
+    });
+    row.appendChild(btn);
+  });
+  area.appendChild(row);
+}
+
+function renderASN(q) {
+  setHead('Always / Sometimes / Never · 总是 / 有时 / 从不', q.q, q.qZh);
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'asn-row';
+  [
+    { v:'always',    label:'Always\n总是'    },
+    { v:'sometimes', label:'Sometimes\n有时' },
+    { v:'never',     label:'Never\n从不'     },
+  ].forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'asn-btn';
+    btn.innerHTML = opt.label.replace('\n', '<br><span class="zh" style="font-size:11px;font-weight:400">') + '</span>';
+    btn.style.touchAction = 'manipulation';
+    btn.addEventListener('pointerup', () => {
+      if (answered) return;
+      answered = true;
+      const ok = opt.v === q.answer;
+      row.querySelectorAll('.asn-btn').forEach(b => {
+        const bv = b.textContent.toLowerCase().includes('always') ? 'always' : b.textContent.toLowerCase().includes('sometimes') ? 'sometimes' : 'never';
+        const cls = bv === q.answer ? 'correct' : (bv === opt.v && !ok ? 'wrong' : null); if (cls) b.classList.add(cls);
+      });
+      feedback(ok, q.reason, q.reasonZh);
+      ok ? correct++ : wrong++;
+    });
+    row.appendChild(btn);
+  });
+  area.appendChild(row);
+}
+
+function renderSF(q) {
+  setHead('Sentence Frames · 句子框架', q.q, q.qZh);
+  const area = document.getElementById('answer-area');
+  const shuffledChoices = shuffle(q.choices);
+  area.innerHTML = `
+    <div class="sf-starter-box">
+      <div class="sf-starter-en">${q.starter}</div>
+      <div class="sf-starter-zh zh">${q.starterZh}</div>
+    </div>`;
+  shuffledChoices.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'sf-choice';
+    div.setAttribute('role', 'button');
+    div.style.touchAction = 'manipulation';
+    div.innerHTML = `<div class="sf-en">${c.en}</div><div class="sf-zh zh">${c.zh}</div>`;
+    div.addEventListener('pointerup', () => {
+      if (answered) return;
+      answered = true;
+      const ok = c.correct;
+      area.querySelectorAll('.sf-choice').forEach((el, i) => {
+        const cls = shuffledChoices[i].correct ? 'correct' : (shuffledChoices[i] === c && !ok ? 'wrong' : null); if (cls) el.classList.add(cls);
+      });
+      feedback(ok, '', '');
+      ok ? correct++ : wrong++;
+    });
+    area.appendChild(div);
+  });
+}
+
+function feedback(ok, reason, reasonZh) {
+  const fb = document.getElementById('feedback-area');
+  fb.innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}">
+    <strong>${ok ? '🌟 Well done! 很棒！' : '🔄 Not quite — try to think again! 再想想。'}</strong>
+    ${reason ? '<br>' + reason : ''}
+    ${reasonZh ? '<div class="f-zh zh">' + reasonZh + '</div>' : ''}
+  </div>`;
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQ() {
+  qIndex++;
+  if (qIndex >= questions.length) endGame();
+  else renderQ();
+}
+
+async function endGame() {
+  const score = Math.round((correct / questions.length) * 100);
+  const ukey  = userKey(currentUser);
+  if (!allScores[ukey]) allScores[ukey] = { name: currentUser.name, cls: currentUser.cls, games: {} };
+  const prev = allScores[ukey].games[currentGame.id] || {};
+  const best = Math.max(score, prev.best || 0);
+  await saveScore(currentUser.name, currentUser.cls, currentGame.id, score, best);
+
+  const medals = score >= 90 ? '🥇' : score >= 70 ? '🥈' : score >= 50 ? '🥉' : '💪';
+  document.getElementById('result-title').innerHTML = currentGame.icon + ' ' + currentGame.title + ' <small class="zh">Results</small>';
+  document.getElementById('result-medal').textContent  = medals;
+  document.getElementById('result-score').textContent  = score;
+  document.getElementById('r-correct').textContent     = correct;
+  document.getElementById('r-wrong').textContent       = wrong;
+  document.getElementById('r-best').textContent        = best;
+  show('result');
+}
+
+document.getElementById('result-retry-btn').addEventListener('click', () => startGame(currentGame));
+document.getElementById('result-menu-btn').addEventListener('click', () => { buildMenu(); show('menu'); });
+
+// Teacher login
+document.getElementById('tl-login-btn').addEventListener('click', async () => {
+  const p = document.getElementById('tl-pass').value;
+  if (!p) { document.getElementById('tl-msg').textContent = 'Enter your password.'; return; }
+  if (p !== TEACHER_PASS) { document.getElementById('tl-msg').textContent = 'Wrong password.'; return; }
+  await loadScores();
+  buildDash();
+  show('teacher');
+});
+document.getElementById('tl-back-btn').addEventListener('click', () => show(tlFrom));
+
+// Dashboard
+document.getElementById('dash-back-btn').addEventListener('click', () => show('menu'));
+document.getElementById('dash-refresh-btn').addEventListener('click', async () => { await loadScores(); buildDash(); });
+document.getElementById('dash-csv-btn').addEventListener('click', exportCSV);
+
+function buildDash() {
+  const bar     = document.getElementById('sync-status-bar');
+  const content = document.getElementById('teacher-content');
+  bar.textContent = 'Scores loaded from JSONBin · Bin: ' + JSONBIN_ID.slice(0, 14) + '…';
+  bar.className   = 'sync-strip sync-ok';
+
+  const users = Object.values(allScores);
+  if (!users.length) { content.innerHTML = '<p style="font-size:13px;color:var(--text-muted);padding:1rem 0">No scores recorded yet — students need to play a game first.</p>'; return; }
+
+  users.sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+
+  let html = `<div class="card" style="overflow-x:auto">
+    <table class="dash-table">
+      <thead><tr>
+        <th>Name</th><th>Class</th>
+        ${GAMES.map(g => '<th>' + g.icon + '<br>' + g.id.toUpperCase() + '</th>').join('')}
+        <th>Avg</th>
+      </tr></thead><tbody>`;
+
+  users.forEach(u => {
+    const scores = GAMES.map(g => u.games[g.id]?.score);
+    const played = scores.filter(s => s !== undefined);
+    const avg    = played.length ? Math.round(played.reduce((a, b) => a + b, 0) / played.length) : null;
+    html += `<tr><td style="font-weight:700">${u.name}</td><td>${u.cls}</td>`;
+    scores.forEach(s => {
+      if (s === undefined) {
+        html += `<td><span class="score-dot sd-none">—</span></td>`;
+      } else {
+        const cls = s >= 80 ? 'sd-hi' : s >= 60 ? 'sd-mid' : 'sd-lo';
+        html += `<td><span class="score-dot ${cls}">${s}</span></td>`;
+      }
+    });
+    html += `<td style="font-weight:800;color:var(--purple-dark)">${avg !== null ? avg : '—'}</td></tr>`;
+  });
+  html += `</tbody></table>
+    <div class="legend-row">
+      <div class="legend-item"><span class="score-dot sd-hi" style="font-size:9px">80</span> 80+ Great</div>
+      <div class="legend-item"><span class="score-dot sd-mid" style="font-size:9px">70</span> 60–79 OK</div>
+      <div class="legend-item"><span class="score-dot sd-lo" style="font-size:9px">40</span> &lt;60 Needs support</div>
+      <div class="legend-item"><span class="score-dot sd-none">—</span> Not played</div>
+    </div>
+  </div>`;
+  content.innerHTML = html;
+}
+
+function exportCSV() {
+  const rows = [['Name', 'Class', ...GAMES.map(g => g.title), 'Average']];
+  Object.values(allScores).forEach(u => {
+    const scores = GAMES.map(g => u.games[g.id]?.score ?? '');
+    const played = scores.filter(s => s !== '');
+    const avg    = played.length ? Math.round(played.reduce((a, b) => a + b, 0) / played.length) : '';
+    rows.push([u.name, u.cls, ...scores, avg]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + v + '"').join(',')).join('\n');
+  const a   = document.createElement('a');
+  a.href     = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'maths_reasoning_scores.csv';
+  a.click();
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+allScores = localScores();
+show('login');
+</script>
+</body>
+</html>
